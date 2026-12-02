@@ -1,0 +1,564 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lost Kingdom of Shadowbane Chronicles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="client/fonts/fonts.css">
+
+<style>
+/* Layout: one handheld, centred, portrait like the original DMG; controls sized for thumbs. */
+:root {
+  --room: #121513;        /* desk the device sits on */
+  --shell: #2c2f2c;       /* gunmetal body */
+  --shell-hi: #3d413c;
+  --shell-lo: #1c1e1c;
+  --bezel: #161816;
+  --ring: #7fa52c;        /* the green ring from the device mockup */
+  --ink: #c9d0b0;         /* printed labels */
+  --ink-dim: #7c8570;
+  --btn: #4a4e48;
+  --pixel: "Silkscreen", "Courier New", monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: radial-gradient(120% 80% at 50% 0%, #1b201b 0%, var(--room) 70%);
+  color: var(--ink);
+  font-family: var(--pixel);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  overflow-x: hidden;
+}
+.device {
+  width: min(100%, 380px);
+  background: linear-gradient(160deg, var(--shell-hi), var(--shell) 40%, var(--shell-lo));
+  border-radius: 22px 22px 64px 22px;
+  padding: 18px 18px 26px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.08), inset 0 -4px 0 rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.55);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.bezel {
+  background: var(--bezel);
+  border-radius: 12px 12px 30px 12px;
+  padding: 14px 16px 10px;
+  box-shadow: inset 0 0 0 2px #0b0c0b, inset 0 0 0 4px color-mix(in srgb, var(--ring) 55%, transparent);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.bezel-top { display: flex; align-items: center; gap: 8px; font-size: 9px; letter-spacing: .12em; color: var(--ink-dim); }
+.led { width: 7px; height: 7px; border-radius: 50%; background: #3a1010; box-shadow: 0 0 0 1px #000; }
+body.ready .led { background: #e2402c; box-shadow: 0 0 6px #e2402c; }
+.bezel-top span { flex: 1; height: 2px; background: linear-gradient(90deg, var(--ring), transparent); opacity: .6; }
+#lcd {
+  width: 100%; max-width: 100%; aspect-ratio: 160 / 144;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  background: #000; border-radius: 3px; display: block;
+}
+.brand { font-weight: 700; font-size: 15px; letter-spacing: .06em; color: var(--ink); padding-left: 4px; }
+.brand em { font-style: normal; color: var(--ring); }
+.brand small { font-size: 9px; color: var(--ink-dim); letter-spacing: .14em; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0 4px; }
+#dpad {
+  position: relative; width: 120px; height: 120px; touch-action: none; cursor: pointer;
+  border-radius: 50%; background: radial-gradient(circle, #1f221f 58%, transparent 60%);
+}
+#dpad::before, #dpad::after {
+  content: ""; position: absolute; background: #1a1c1a; border-radius: 6px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 3px 0 #0a0b0a;
+}
+#dpad::before { left: 40px; top: 10px; width: 40px; height: 100px; }
+#dpad::after { left: 10px; top: 40px; width: 100px; height: 40px; }
+#dpad i { position: absolute; z-index: 1; width: 0; height: 0; border: 7px solid transparent; opacity: .45; }
+#dpad .u { left: 53px; top: 17px; border-bottom-color: var(--ink); }
+#dpad .d { left: 53px; bottom: 17px; border-top-color: var(--ink); }
+#dpad .l { top: 53px; left: 17px; border-right-color: var(--ink); }
+#dpad .r { top: 53px; right: 17px; border-left-color: var(--ink); }
+#dpad[data-dir="up"] .u, #dpad[data-dir="down"] .d, #dpad[data-dir="left"] .l, #dpad[data-dir="right"] .r { opacity: 1; }
+.ab { justify-self: end; display: flex; gap: 14px; transform: rotate(-22deg); padding-top: 10px; }
+.round {
+  width: 54px; height: 54px; border-radius: 50%; border: 0; cursor: pointer; touch-action: none;
+  background: radial-gradient(circle at 35% 30%, #6b7066, var(--btn) 55%, #2d302b);
+  box-shadow: 0 4px 0 #111, 0 0 0 3px #1d1f1c; color: var(--ink); font: 700 15px var(--pixel);
+  display: grid; place-items: center;
+}
+.round.down, .pill.down { transform: translateY(3px); box-shadow: 0 1px 0 #111, 0 0 0 3px #1d1f1c; }
+.ab .round:nth-child(2) { margin-top: -22px; }
+.ab .round span { transform: rotate(22deg); }
+.sys { display: flex; justify-content: center; gap: 22px; }
+.pill {
+  border: 0; cursor: pointer; touch-action: none; background: #1d1f1c; color: var(--ink-dim);
+  width: 64px; height: 16px; border-radius: 9px; transform: rotate(-22deg);
+  box-shadow: 0 3px 0 #0a0b0a; font: 700 8px var(--pixel); letter-spacing: .12em; position: relative;
+}
+.round:focus-visible, .pill:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.speaker { justify-self: end; display: grid; grid-template-columns: repeat(5, 6px); gap: 6px; transform: rotate(-22deg); margin: -6px 8px 0 0; }
+.speaker b { height: 30px; border-radius: 3px; background: #151715; box-shadow: inset 0 2px 2px #000; }
+.foot { display: flex; justify-content: space-between; align-items: center; }
+.keys {
+  font: 400 10px/1.7 var(--pixel); color: var(--ink-dim); text-align: center; max-width: 380px; letter-spacing: .04em;
+}
+.keys kbd { color: var(--ink); font: inherit; border: 1px solid #39403a; border-radius: 3px; padding: 0 4px; }
+.chat { width: min(100%, 380px); display: flex; flex-direction: column; gap: 6px; }
+.chat-tabs { display: flex; gap: 3px; min-height: 24px; }
+.chat-tabs button { flex: 1; min-width: 0; padding: 4px 2px; overflow: hidden; background: #10151b; border: 1px solid #303b45; color: #aab4be; border-radius: 3px; font: 700 9px Arial, sans-serif; cursor: pointer; }
+.chat-tabs button[aria-pressed="true"] { background: #263440; color: #f0d58e; border-color: #897342; }
+.chatlog { height: 92px; overflow-y: auto; background: #0d100e; border: 1px solid #2a302b; border-radius: 6px; padding: 6px 8px;
+  font: 400 10px/1.5 var(--pixel); color: var(--ink-dim); letter-spacing: .02em; overflow-wrap: anywhere; }
+.chatlog b { font-weight: 700; color: var(--ink); }
+.chatlog .ch-say b, .chatlog .ch-yell b { color: #9fd7ff; } .chatlog .ch-trade b { color: #f0c860; } .chatlog .ch-lfg b { color: #ff9f7a; }
+.chatlog .ch-party b { color: #9ed7ff; } .chatlog .ch-guild b { color: #7fe27f; } .chatlog .ch-system b { color: var(--ring); }
+.chatlog .ch-whisper b { color: #e6a2ff; } .chatlog .ch-world b { color: #ffcf70; } .chatlog .ch-emote b { color: #e6a2ff; }
+.chatform { display: flex; gap: 6px; min-width: 0; }
+.chatform input { flex: 1; min-width: 0; background: #0d100e; border: 1px solid #2a302b; border-radius: 6px; color: var(--ink); font: 400 11px var(--pixel); padding: 7px 8px; }
+.chatform input:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
+.chatform button { background: #1d1f1c; color: var(--ink); border: 1px solid #39403a; border-radius: 6px; font: 700 10px var(--pixel); padding: 0 12px; cursor: pointer; }
+.build-info { width: min(100%, 380px); box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 6px 10px; border: 1px solid #39403a; border-radius: 5px; background: #101410; color: #a9b99a; font: 8px/1.5 var(--pixel); letter-spacing: .02em; }
+.atlas-btn { background: #1d1f1c; color: #d4e7bd; border: 1px solid #7fa52c; border-radius: 4px; font: 700 9px var(--pixel); padding: 3px 8px; cursor: pointer; letter-spacing: .08em; }
+.build-info strong { color: #d4e7bd; font-weight: 700; }
+body.full-window-mode { height: 100%; overflow: hidden; padding: 0; display: block; background: #080a08; }
+body.full-window-mode .build-info, body.full-window-mode .keys, body.full-window-mode .speaker { display: none; }
+body.full-window-mode .device { position: fixed; inset: 0; width: auto; max-width: none; border-radius: 0; padding: 10px; display: flex; gap: 8px; box-shadow: none; }
+body.full-window-mode .bezel { flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px; }
+body.full-window-mode #lcd { width: min(100%, 80vh); max-width: 100%; height: auto; }
+body.full-window-mode .brand { text-align: center; padding: 0; }
+body.full-window-mode .chat { position: fixed; z-index: 15; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); width: min(380px, calc(100vw - 16px)); background: #000c; padding: 6px; border-radius: 8px; }
+@media (hover: hover) and (pointer: fine) { body.full-window-mode .controls, body.full-window-mode .foot { display: none; } }
+body.fullscreen-mode { height: 100%; overflow: hidden; padding: 0; display: block; background: #000; }
+body.fullscreen-mode .build-info, body.fullscreen-mode .brand, body.fullscreen-mode .bezel-top,
+body.fullscreen-mode .keys, body.fullscreen-mode .speaker { display: none; }
+body.fullscreen-mode .device { position: fixed; inset: 0; width: auto; background: none; box-shadow: none; border-radius: 0; padding: 0; display: block; }
+body.fullscreen-mode .bezel { position: absolute; inset: 0; display: grid; place-items: center; background: #000; box-shadow: none; border-radius: 0; padding: 0; }
+body.fullscreen-mode #lcd { width: min(100vw, calc(100vh * 160 / 144)); height: auto; max-width: none; border-radius: 0; }
+body.fullscreen-mode .controls, body.fullscreen-mode .foot { position: fixed; z-index: 12; left: 0; right: 0; pointer-events: none; padding: 0 max(16px, env(safe-area-inset-left, 0px)); }
+body.fullscreen-mode .controls { bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); display: flex; justify-content: space-between; }
+body.fullscreen-mode .foot { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); justify-content: center; }
+body.fullscreen-mode .controls > *, body.fullscreen-mode .foot .sys { pointer-events: auto; opacity: .65; }
+body.fullscreen-mode .chat { position: fixed; z-index: 15; left: max(8px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); width: min(380px, calc(100vw - 16px)); background: #000c; padding: 6px; border-radius: 8px; }
+@media (hover: hover) and (pointer: fine) { body.fullscreen-mode .controls, body.fullscreen-mode .foot { display: none; } }
+@media (pointer: coarse) and (orientation: portrait) {
+  body.fullscreen-mode .bezel { place-items: start center; padding-top: calc(env(safe-area-inset-top, 0px) + 24px); }
+  body.fullscreen-mode .controls { bottom: calc(env(safe-area-inset-bottom, 0px) + 110px); }
+  body.fullscreen-mode #dpad { transform: scale(1.2); transform-origin: left bottom; }
+  body.fullscreen-mode .ab { transform: rotate(-22deg) scale(1.2); transform-origin: right bottom; }
+  body.fullscreen-mode .foot { bottom: calc(env(safe-area-inset-bottom, 0px) + 36px); }
+}
+@media (max-height: 640px) { .device { gap: 12px; padding-top: 12px; } #dpad { transform: scale(.85); } }
+@media (max-height: 640px) { body.fullscreen-mode #dpad { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .round.down, .pill.down { transform: none; } }
+/* Desktop client shell: keep the game canvas, remove the handheld hardware frame. */
+body { box-sizing: border-box; display: block; height: 100dvh; min-height: 100dvh; padding: 42px 0 24px; overflow: hidden; background: #0b0e12; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 42% 42%, #1d2630 0%, #11171d 42%, #090b0f 100%); }
+.build-info { position: fixed; z-index: 20; inset: 0 0 auto; width: 100%; height: 36px; box-sizing: border-box; padding: 0 18px; border: 0; border-bottom: 1px solid #39434e; border-radius: 0; background: linear-gradient(#202832, #131920); align-items: center; color: #b9c4ce; font: 11px/1.3 Arial, sans-serif; letter-spacing: .04em; }
+.build-info strong { color: #e3c98a; }
+.atlas-btn { font: 700 10px Arial, sans-serif; }
+.game-client { position: relative; width: 100%; height: 100%; box-sizing: border-box; padding: 8px 314px 30px 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.game-viewport { width: 100%; height: 100%; display: grid; place-items: center; }
+.bezel-top, .brand, .speaker { display: none; }
+#lcd { width: min(100%, calc(100dvh * 160 / 144)); height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 160 / 144; border: 0; border-radius: 0; box-shadow: none; }
+.controls, .foot { display: none; }
+.chat { position: fixed; z-index: 16; top: 48px; right: 10px; bottom: 36px; width: 284px; max-width: calc(34vw - 16px); box-sizing: border-box; padding: 10px; border: 1px solid #39434e; border-radius: 4px; background: linear-gradient(160deg, #171e26ee, #0c1117ee); box-shadow: 0 8px 24px #0007; }
+.chatlog { flex: 1; min-height: 0; height: auto; font: 12px/1.5 Arial, sans-serif; }
+.chatform input, .chatform button { font: 12px Arial, sans-serif; }
+.keys { position: fixed; z-index: 10; bottom: 0; left: 0; right: 304px; max-width: none; height: 24px; box-sizing: border-box; margin: 0; padding: 5px 10px; overflow: hidden; background: #10151b; border-top: 1px solid #303b45; font: 10px Arial, sans-serif; }
+.keys kbd { border-radius: 2px; }
+body.full-window-mode, body.fullscreen-mode { padding: 42px 0 24px; background: #0b0e12; }
+body.full-window-mode .game-client, body.fullscreen-mode .game-client { position: relative; inset: auto; width: 100%; height: 100%; padding: 8px 314px 30px 12px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+body.full-window-mode #lcd, body.fullscreen-mode #lcd { width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 2px; }
+body.fullscreen-mode .build-info { display: flex; }
+body.fullscreen-mode .chat, body.full-window-mode .chat { top: 48px; right: 10px; bottom: 36px; left: auto; width: 284px; max-width: calc(34vw - 16px); }
+body.fullscreen-mode .keys, body.full-window-mode .keys { display: block; }
+@media (hover: none), (pointer: coarse) {
+  body { padding: 8px 0; overflow: auto; }
+  .build-info { display: none; }
+  .game-client { height: auto; min-height: 100%; padding: 0 8px 170px; }
+  .game-viewport { min-height: 0; aspect-ratio: 160 / 144; }
+  #lcd { width: 100%; height: auto; max-height: none; }
+  .controls { display: grid; position: fixed; z-index: 12; inset: auto 12px 54px; pointer-events: none; }
+  .controls > * { pointer-events: auto; opacity: .8; }
+  .foot { display: flex; position: fixed; z-index: 12; left: 0; right: 0; bottom: 16px; justify-content: center; }
+  .chat { display: none; }
+  .keys { display: none; }
+  body.fullscreen-mode, body.full-window-mode { padding: 8px 0; }
+  body.fullscreen-mode .game-client, body.full-window-mode .game-client { height: auto; min-height: 100%; padding: 0 8px 170px; }
+  body.fullscreen-mode .controls, body.full-window-mode .controls { position: fixed; }
+  body.fullscreen-mode .foot, body.full-window-mode .foot { position: fixed; }
+}
+body.full-window-mode, body.fullscreen-mode { position: fixed; inset: 0; width: 100vw; height: 100dvh; min-height: 0; margin: 0; padding: 0; overflow: hidden; background: #000; }
+body.full-window-mode .build-info, body.full-window-mode .keys, body.fullscreen-mode .build-info, body.fullscreen-mode .keys { display: none; }
+body.full-window-mode .game-client, body.fullscreen-mode .game-client { position: fixed; inset: 0; width: 100vw; height: 100dvh; min-height: 0; max-width: none; margin: 0; padding: 0; }
+body.full-window-mode .game-viewport, body.fullscreen-mode .game-viewport { position: absolute; inset: 0; width: 100vw; height: 100dvh; min-height: 0; margin: 0; padding: 0; display: grid; place-items: center; }
+body.full-window-mode #lcd, body.fullscreen-mode #lcd { display: block; width: min(100vw, calc(100dvh * 160 / 144)); height: auto; max-width: 100vw; max-height: 100dvh; aspect-ratio: 160 / 144; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.game-viewport { position: relative; }
+.game-start-fallback { position:absolute; z-index:20; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:22px; text-align:center; box-sizing:border-box; overflow:hidden; background:radial-gradient(ellipse at 50% 42%,#263b50 0%,#111c2b 42%,#05080e 100%); color:#f3e7ce; font:700 clamp(13px,2.4vw,22px)/1.35 Cinzel,Georgia,serif; letter-spacing:.11em; transition:opacity .65s ease,visibility .65s ease; }
+.game-start-fallback::before,.game-start-fallback::after { content:""; position:absolute; width:75%; height:1px; background:linear-gradient(90deg,transparent,#d9b66e,transparent); opacity:.7; }
+.game-start-fallback::before { top:12%; } .game-start-fallback::after { bottom:12%; }
+.boot-crest { width:clamp(62px,13vw,112px); aspect-ratio:1; display:grid; place-items:center; border:1px solid #d9b66e; border-radius:50%; box-shadow:0 0 0 6px #d9b66e18,0 0 34px #d9b66e33,inset 0 0 24px #d9b66e22; background:radial-gradient(circle,#273d53,#0b1421 70%); }
+.boot-crest svg { width:72%; height:72%; filter:drop-shadow(0 0 8px #d9b66e88); }
+.boot-title { max-width:760px; text-shadow:0 2px 20px #000; }
+.boot-subtitle { color:#d9b66e; font:600 clamp(11px,1.7vw,15px)/1.4 Cinzel,Georgia,serif; letter-spacing:.3em; }
+.boot-engine { margin-top:6px; color:#b8c8d9; font:700 10px/1.5 Inter,Arial,sans-serif; letter-spacing:.2em; }
+.boot-engine strong { color:#e9c77e; }
+.boot-progress { width:min(340px,78%); height:6px; border:1px solid #8d754c; border-radius:99px; padding:1px; background:#050a12; overflow:hidden; }
+.boot-progress-fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#5b91c8,#e9c77e); box-shadow:0 0 12px #d9b66e99; transition:width .2s ease; }
+.boot-status { color:#d5dce4; font:10px/1.5 Inter,Arial,sans-serif; letter-spacing:.08em; }
+.boot-footer { color:#8fa1b7; font:8px/1.5 Inter,Arial,sans-serif; letter-spacing:.2em; }
+body.game-rendered .game-start-fallback { display:none; }
+.game-viewport > .chat { position: absolute; z-index: 16; top: auto; right: 12px; bottom: 12px; left: auto; width: min(360px, 38%); max-width: calc(100% - 24px); max-height: min(42%, 360px); box-sizing: border-box; padding: 8px; border: 1px solid #52606b; border-radius: 5px; background: #0b1016e8; box-shadow: 0 8px 24px #0008; }
+.game-viewport > .chat { display: flex; }
+body:not(.chat-on) .game-viewport > .chat { display: none; }
+body.full-window-mode .game-viewport > .chat, body.fullscreen-mode .game-viewport > .chat { position: absolute; top: auto; right: 12px; bottom: 12px; left: auto; width: min(360px, 38%); max-height: min(42%, 360px); }
+.chat-titlebar { display: flex; align-items: center; justify-content: space-between; color: #f0d58e; font: 700 10px Arial, sans-serif; letter-spacing: .08em; }
+.chat-titlebar button { border: 0; background: transparent; color: #b9c4ce; font: 700 16px Arial, sans-serif; cursor: pointer; }
+#chatShow { display: none; position: absolute; z-index: 16; right: 12px; bottom: 12px; padding: 8px 12px; border: 1px solid #52606b; border-radius: 4px; background: #0b1016e8; color: #f0d58e; font: 700 11px Arial, sans-serif; cursor: pointer; }
+body:not(.chat-on) #chatShow { display: block; }
+@media (pointer: coarse) { .game-viewport > .chat { right: 8px; bottom: 8px; width: min(340px, 72%); max-height: 38%; } }
+/* ---- SANCTUM theme: black, bronze and blood-red, like a dark action RPG ---- */
+:root { --san-bg: #070606; --san-panel: #120e0c; --san-panel2: #1a1411; --san-trim: #765a36; --san-trim-dim: #3a2c1e; --san-gold: #d4ac60; --san-bone: #e8dcc4; --san-dim: #9c8a70; --san-red: #b3241c; --san-blue: #2f5fd0; --san-title: "Cinzel", Georgia, "Times New Roman", serif; }
+body { background: var(--san-bg) !important; color: var(--san-bone); }
+body::before { background: radial-gradient(ellipse at 45% 38%, #2a1210 0%, #140a09 38%, #050404 100%) !important; }
+.build-info { background: linear-gradient(#17110e, #0c0908) !important; border-bottom: 1px solid var(--san-trim) !important; box-shadow: 0 1px 0 #000, 0 2px 0 var(--san-trim-dim), 0 6px 18px rgba(0,0,0,.6); color: var(--san-dim) !important; font-family: var(--san-title) !important; letter-spacing: .08em; }
+.build-info strong { color: var(--san-gold) !important; font-family: var(--san-title); font-weight: 700; letter-spacing: .12em; text-shadow: 0 0 8px rgba(212,172,96,.35); }
+.atlas-btn, .chatform button, .chat-tabs button { background: linear-gradient(#241a14, #120d0a) !important; color: var(--san-gold) !important; border: 1px solid var(--san-trim) !important; border-radius: 2px !important; font-family: var(--san-title) !important; letter-spacing: .1em; }
+.atlas-btn:hover, .chatform button:hover, .chat-tabs button:hover { border-color: var(--san-gold) !important; color: #fff3d2 !important; }
+.chat-tabs button[aria-pressed="true"] { background: linear-gradient(#4a1c14, #24100c) !important; color: #ffe6b0 !important; border-color: var(--san-gold) !important; }
+.chat, .game-viewport > .chat { background: linear-gradient(rgba(20,14,12,.94), rgba(10,8,7,.94)) !important; border: 1px solid var(--san-trim) !important; border-radius: 2px !important; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px var(--san-trim-dim), 0 8px 24px rgba(0,0,0,.7) !important; }
+.chat-titlebar { color: var(--san-gold) !important; font-family: var(--san-title) !important; }
+.chatlog { background: #0a0807 !important; border: 1px solid var(--san-trim-dim) !important; border-radius: 2px !important; color: var(--san-dim) !important; }
+.chatlog b { color: var(--san-bone) !important; }
+.chatform input { background: #0a0807 !important; border: 1px solid var(--san-trim-dim) !important; border-radius: 2px !important; color: var(--san-bone) !important; }
+.chatform input:focus { outline: 1px solid var(--san-gold) !important; }
+.keys { background: linear-gradient(#0c0908, #16100d) !important; border-top: 1px solid var(--san-trim) !important; color: var(--san-dim) !important; }
+.keys kbd { color: var(--san-gold) !important; border-color: var(--san-trim) !important; background: #120d0a; }
+#lcd { box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--san-trim), 0 0 0 4px #000, 0 0 40px rgba(140,30,20,.25) !important; }
+.game-start-fallback { background: var(--san-bg) !important; color: var(--san-gold) !important; font-family: var(--san-title) !important; }
+.device { background: linear-gradient(160deg, #241a14, #120d0a 45%, #070505) !important; }
+.bezel { background: #050404 !important; box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px var(--san-trim) !important; }
+.round { background: radial-gradient(circle at 35% 30%, #5a2018, #2c0e0b 60%, #120605) !important; color: var(--san-gold) !important; box-shadow: 0 4px 0 #000, 0 0 0 2px var(--san-trim) !important; }
+.pill { background: #160f0c !important; color: var(--san-gold) !important; box-shadow: 0 3px 0 #000, 0 0 0 1px var(--san-trim) !important; }
+.game-viewport > .chat, body.full-window-mode .game-viewport > .chat, body.fullscreen-mode .game-viewport > .chat { bottom: 19% !important; }
+#dpad::before, #dpad::after { background: #1a1210 !important; box-shadow: inset 0 2px 0 rgba(212,172,96,.15), 0 3px 0 #000 !important; }
+
+/* GAME-BOUNDS FIX: keep every gameplay overlay aligned to the 160:144 LCD.
+   The desktop chat is a separate side panel; it must not shrink or offset the HUD. */
+@media (min-width: 901px) and (pointer: fine) {
+  .game-client { display:flex; align-items:center; justify-content:center; }
+  .game-viewport {
+    position:relative;
+    flex:0 1 auto;
+    width:min(100%, calc((100dvh - 104px) * 160 / 144));
+    height:auto;
+    max-height:calc(100dvh - 104px);
+    aspect-ratio:160 / 144;
+    margin:0 auto;
+    overflow:hidden;
+  }
+  .game-viewport #lcd {
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    aspect-ratio:160 / 144;
+    object-fit:contain;
+  }
+  .game-viewport > .gbq-player-hud {
+    position:absolute;
+    inset:0 !important;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+  }
+  body.chat-on .game-viewport > .gbq-player-hud { right:0 !important; }
+  .game-viewport > .chat {
+    position:fixed !important;
+    z-index:30;
+    top:48px !important;
+    right:10px !important;
+    bottom:36px !important;
+    left:auto !important;
+    width:284px !important;
+    max-width:calc(34vw - 16px) !important;
+    max-height:none !important;
+    display:flex;
+  }
+  .game-viewport > .chat .chatlog { flex:1; min-height:0; height:auto; }
+  .game-viewport > #chatShow {
+    position:fixed;
+    z-index:31;
+    right:10px;
+    bottom:12px;
+  }
+  body.full-window-mode .game-client,
+  body.fullscreen-mode .game-client {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 314px 12px 12px;
+  }
+  body.full-window-mode .game-viewport,
+  body.fullscreen-mode .game-viewport {
+    /* The earlier full-window rule makes this box absolute at the top-left corner; keep it in the centred flex row. */
+    position:relative;
+    inset:auto;
+    display:block;
+    height:auto;
+    width:min(100%, calc((100dvh - 24px) * 160 / 144));
+    max-height:calc(100dvh - 24px);
+  }
+  /* The screen fills its box exactly. The earlier rule sized it to the whole window, so it overflowed and was clipped. */
+  body.full-window-mode .game-viewport > #lcd,
+  body.fullscreen-mode .game-viewport > #lcd {
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+  }
+  /* The side chat panel starts closed; only reserve its column while it is open. */
+  body.full-window-mode:not(.chat-on) .game-client,
+  body.fullscreen-mode:not(.chat-on) .game-client { padding:12px; }
+}
+
+
+/* FINAL INPUT + VIEWPORT REPAIR: consistent sizing, readable fields, no clipped chat. */
+*, *::before, *::after { box-sizing:border-box; }
+input, textarea, select, button { max-width:100%; }
+input:not([type="checkbox"]):not([type="radio"]),
+textarea, select {
+  min-width:0;
+  color:#f5ead2;
+  background:#0b0908;
+  border:1px solid #8a7048;
+  border-radius:3px;
+  padding:9px 10px;
+  font:14px/1.4 Arial,sans-serif;
+  letter-spacing:normal;
+}
+input::placeholder, textarea::placeholder { color:#b6a58a; opacity:1; }
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline:2px solid #e4c17c;
+  outline-offset:2px;
+  border-color:#e4c17c;
+}
+textarea { width:100%; min-height:84px; resize:vertical; overflow:auto; }
+.chatform { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; gap:7px; width:100%; min-width:0; }
+.chatform input {
+  display:block; width:100%; min-width:0; min-height:40px;
+  padding:9px 10px; font:13px/1.3 Arial,sans-serif;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.chatform input:focus { outline:2px solid #e4c17c; outline-offset:1px; }
+.chatform button { min-width:58px; min-height:40px; padding:0 12px; white-space:nowrap; }
+.chat { min-width:0; min-height:0; }
+.chatlog { min-width:0; min-height:56px; overflow-x:hidden; overflow-y:auto; overflow-wrap:anywhere; }
+.game-viewport { min-width:0; min-height:0; }
+#lcd { display:block; flex:none; object-fit:contain; }
+@media (max-width:900px) {
+  .chat, .game-viewport > .chat {
+    position:fixed !important; z-index:40 !important;
+    inset:auto 8px max(8px,env(safe-area-inset-bottom)) 8px !important;
+    width:auto !important; max-width:none !important;
+    max-height:min(44dvh,360px) !important;
+    padding:8px !important; overflow:hidden;
+  }
+  .chatlog { flex:1 1 auto; min-height:64px; }
+  .game-viewport > #chatShow { position:fixed; z-index:41; right:10px; bottom:10px; }
+}
+@media (max-width:480px) {
+  .chat-tabs { gap:2px; }
+  .chat-tabs button { min-width:0; padding:6px 1px; font-size:9px; }
+  .chatform { grid-template-columns:minmax(0,1fr) 58px; }
+  .chatform input { font-size:16px; } /* prevents iOS zoom when typing */
+  .chatform button { padding:0 6px; font-size:10px; }
+}
+@media (max-height:520px) {
+  .chat { max-height:38dvh !important; }
+  .chatlog { min-height:42px; }
+}
+
+/* TITLE SCREEN: hide browser-shell chrome and give the title scene the full viewport.
+   The title artwork and menu remain rendered inside the game's 160:144 canvas. */
+body.title-screen {
+  padding:0 !important;
+  overflow:hidden !important;
+  background:#050608 !important;
+}
+body.title-screen::before { display:none !important; content:none !important; }
+body.title-screen .build-info,
+body.title-screen .keys,
+body.title-screen .game-viewport > .chat,
+body.title-screen .game-viewport > #chatShow { display:none !important; }
+body.title-screen #gbq-player-hud { display:none !important; }
+/* No overlay chat button on mouse/keyboard screens: C opens and closes chat. Touch screens keep the button. */
+@media (pointer: fine) { .game-viewport > #chatShow { display:none !important; } }
+body.title-screen .game-client {
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:#050608 !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+body.title-screen .game-viewport {
+  position:relative !important;
+  flex:0 1 auto !important;
+  width:min(100vw, calc(100dvh * 160 / 144)) !important;
+  height:auto !important;
+  max-height:100dvh !important;
+  aspect-ratio:160 / 144 !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  display:grid !important;
+  place-items:center !important;
+  background:#050608 !important;
+}
+body.title-screen .game-viewport > #lcd {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  aspect-ratio:160 / 144 !important;
+  object-fit:contain !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+@media (max-width:900px) {
+  body.title-screen .game-client { padding:0 !important; }
+  body.title-screen .game-viewport { width:min(100vw, calc(100dvh * 160 / 144)) !important; max-height:100dvh !important; }
+}
+
+/* Online account / realm gateway shown before server-backed hero creation. */
+/* account & realm gateway: drawn like the in-game menus (drawOrnatePanel: navy panel, dark edge, gold frame, highlight line, gold corners; ">" cursor rows) */
+.gbq-account-overlay{position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:16px;background:rgba(4,4,12,.86);color:#e3deeb;font:700 12px/1.5 "Lucida Console",Consolas,"Courier New",monospace;letter-spacing:.04em;text-transform:uppercase}
+.gbq-account-overlay *,.gbq-account-overlay *::before{box-sizing:border-box}
+.gbq-account-window{position:relative;width:min(520px,100%);max-height:92dvh;overflow:auto;border:2px solid #08060f;border-radius:0;background:linear-gradient(rgba(255,220,140,.06),rgba(0,0,0,0) 45%),rgba(10,11,28,.97);box-shadow:inset 0 0 0 1px #c9952e,inset 0 0 0 2px #0a0b1c,inset 0 0 0 3px rgba(255,222,139,.45),0 0 0 1px #000,0 14px 40px #000c}
+.gbq-account-window::before{content:"";position:absolute;inset:1px;pointer-events:none;background:linear-gradient(#e8b84a,#e8b84a) left top/7px 2px no-repeat,linear-gradient(#e8b84a,#e8b84a) left top/2px 7px no-repeat,linear-gradient(#e8b84a,#e8b84a) right top/7px 2px no-repeat,linear-gradient(#e8b84a,#e8b84a) right top/2px 7px no-repeat,linear-gradient(#e8b84a,#e8b84a) left bottom/7px 2px no-repeat,linear-gradient(#e8b84a,#e8b84a) left bottom/2px 7px no-repeat,linear-gradient(#e8b84a,#e8b84a) right bottom/7px 2px no-repeat,linear-gradient(#e8b84a,#e8b84a) right bottom/2px 7px no-repeat}
+.gbq-account-window header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 6px 0;padding:10px 12px;border-bottom:1px solid rgba(201,149,46,.45)}
+.gbq-account-window header small,.gbq-account-window footer{color:#c9952e;font-size:9px;letter-spacing:.14em}
+.gbq-account-window h2{margin:3px 0 0;color:#ffe3a0;font:700 15px/1.2 "Lucida Console",Consolas,"Courier New",monospace;letter-spacing:.1em;text-shadow:1px 1px 0 #08060f}
+.gbq-account-window header button{flex:none;width:26px;height:26px;padding:0;border:1px solid #8a5a1c;border-radius:0;background:rgba(10,8,30,.9);color:#ffe3a0;font:700 16px/1 "Lucida Console",Consolas,monospace;cursor:pointer}
+.gbq-account-window header button:hover,.gbq-account-window header button:focus-visible{border-color:#ffd875;background:#4a3410;outline:none}
+.gbq-account-step{padding:12px 18px;display:grid;gap:10px}
+.gbq-account-step[hidden]{display:none}
+.gbq-account-step label,.gbq-account-field{display:grid;gap:4px;color:#a9a3b8;font-size:10px;letter-spacing:.12em}
+.gbq-account-step label:focus-within,.gbq-account-field:focus-within{color:#ffd875}
+.gbq-account-step input{width:100%;min-width:0;padding:7px 8px;border:1px solid #8a5a1c;border-radius:0;background:rgba(10,8,30,.9);color:#fff3d6;caret-color:#fff3d6;font:700 13px "Lucida Console",Consolas,"Courier New",monospace;letter-spacing:.04em;text-transform:none}
+.gbq-account-step input:focus{outline:none;border-color:#ffd875;background:#4a3410}
+.gbq-account-intro,.gbq-account-note,.gbq-account-realm-detail{margin:0;color:#a9a3b8;font-size:10px;font-weight:400;line-height:1.55}
+.gbq-account-intro{color:#e3deeb}
+.gbq-account-realm-detail{color:#ffe3a0}
+.gbq-account-actions{display:grid;gap:1px}
+.gbq-account-actions button,.gbq-account-secondary,.gbq-account-tabs button,.gbq-account-list button{position:relative;display:block;width:100%;padding:5px 8px 5px 24px;border:0;border-radius:0;background:transparent;color:#e3deeb;font:700 12px/1.4 "Lucida Console",Consolas,"Courier New",monospace;letter-spacing:.06em;text-align:left;text-transform:uppercase;cursor:pointer}
+.gbq-account-actions button:hover,.gbq-account-actions button:focus-visible,.gbq-account-secondary:hover,.gbq-account-secondary:focus-visible,.gbq-account-tabs button:hover,.gbq-account-tabs button:focus-visible,.gbq-account-tabs button[aria-selected="true"],.gbq-account-list button:hover,.gbq-account-list button:focus-visible,.gbq-account-list button[aria-selected="true"]{color:#fff0c2;background:rgba(201,149,46,.16);outline:none}
+.gbq-account-actions button:hover::before,.gbq-account-actions button:focus-visible::before,.gbq-account-secondary:hover::before,.gbq-account-secondary:focus-visible::before,.gbq-account-tabs button[aria-selected="true"]::before,.gbq-account-list button[aria-selected="true"]::before{content:">";position:absolute;left:9px;top:5px;color:#ffe3a0}
+.gbq-account-actions button:disabled,.gbq-account-list button:disabled{color:#5d5870;background:transparent;cursor:not-allowed}
+.gbq-account-actions button:disabled::before,.gbq-account-list button:disabled::before{content:none}
+.gbq-account-secondary{color:#a9a3b8;font-size:10px}
+.gbq-account-tabs{display:flex;flex-wrap:wrap;gap:2px}
+.gbq-account-tabs button{width:auto;padding:4px 10px 4px 22px;border:1px solid rgba(138,90,28,.6)}
+.gbq-account-tabs button[aria-selected="true"]{border-color:#ffd875}
+.gbq-account-list{display:grid;gap:1px;max-height:200px;overflow:auto;padding:2px;border:1px solid #8a5a1c;background:rgba(10,8,30,.9)}
+.gbq-account-list button{display:grid;gap:1px}
+.gbq-realm-name em{color:#9fd38a;font-style:normal;font-size:10px}
+.gbq-realm-meta{color:#a9a3b8;font-size:10px;font-weight:400}
+.gbq-account-list button:disabled .gbq-realm-meta{color:#4a4658}
+.gbq-account-message{margin:10px 18px 0;padding:7px 9px;border:1px solid #8a5a1c;background:rgba(74,52,16,.6);color:#ffe3a0;font-size:11px}
+.gbq-account-message[hidden]{display:none}
+.gbq-account-message.is-error{border-color:#a64b43;background:#2a1014;color:#ffb3a8}
+.gbq-account-window footer{margin:0 6px 6px;padding:9px 12px;border-top:1px solid rgba(201,149,46,.3)}
+@media(max-width:560px){.gbq-account-overlay{padding:5px}.gbq-account-window{max-height:98dvh}.gbq-account-window header,.gbq-account-step{padding:10px 12px}.gbq-account-window h2{font-size:13px}}
+
+/* BOOT SPLASH — compiled into both the browser build and the itch.io one-file release. */
+#gbq-boot-screen{position:fixed;z-index:100000;inset:0;display:grid;place-items:center;overflow:hidden;padding:24px;color:#ead9b2;background:radial-gradient(ellipse at 50% 38%,rgba(91,47,28,.42),transparent 44%),radial-gradient(ellipse at 50% 110%,rgba(98,57,25,.2),transparent 52%),linear-gradient(145deg,#090707 0%,#160e0c 48%,#050607 100%);opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease;font-family:var(--san-title,Cinzel,Georgia,serif)}
+#gbq-boot-screen:before,#gbq-boot-screen:after{content:"";position:absolute;pointer-events:none;inset:18px;border:1px solid rgba(196,151,81,.28)}
+#gbq-boot-screen:after{inset:25px;border-color:rgba(196,151,81,.1)}
+#gbq-boot-screen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.gbq-boot-inner{position:relative;z-index:1;width:min(620px,100%);display:grid;justify-items:center;text-align:center;gap:clamp(12px,2.4vh,24px)}
+.gbq-boot-mark{width:clamp(88px,16vw,142px);aspect-ratio:1;filter:drop-shadow(0 0 18px rgba(218,164,81,.28));animation:gbq-boot-glow 3.2s ease-in-out infinite}
+.gbq-boot-kicker{color:#bd9458;font:700 10px/1.5 Arial,sans-serif;letter-spacing:.42em}
+.gbq-boot-title{margin:0;color:#f4dfb4;font:700 clamp(26px,5.4vw,48px)/1.08 var(--san-title,Georgia,serif);letter-spacing:.13em;text-shadow:0 3px 0 #27150e,0 0 28px rgba(205,151,76,.22)}
+.gbq-boot-subtitle{max-width:520px;color:#d0b98f;font:600 clamp(10px,1.7vw,13px)/1.7 var(--san-title,Georgia,serif);letter-spacing:.16em;text-transform:uppercase}
+.gbq-boot-divider{width:min(330px,70%);height:1px;background:linear-gradient(90deg,transparent,#a77a42,transparent)}
+.gbq-boot-credit{color:#8f8068;font:10px/1.6 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.gbq-boot-credit strong{display:block;margin-top:4px;color:#d4b77e;font:700 12px/1.6 var(--san-title,Georgia,serif);letter-spacing:.24em}
+.gbq-boot-load{width:min(360px,82vw);display:grid;gap:9px;margin-top:clamp(4px,1vh,12px)}
+.gbq-boot-load-head{display:flex;justify-content:space-between;gap:12px;color:#b49b75;font:10px/1.4 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.gbq-boot-track{height:7px;padding:1px;border:1px solid #785936;background:#090706;box-shadow:inset 0 1px 3px #000}
+#gbq-boot-progress{width:8%;height:100%;background:linear-gradient(90deg,#8c542c,#f0cf8b);box-shadow:0 0 12px rgba(224,174,95,.4);transition:width .35s ease}
+#gbq-boot-status{min-height:16px;color:#98866b;font:10px/1.5 Arial,sans-serif;letter-spacing:.08em}
+#gbq-boot-retry{display:none;padding:9px 18px;border:1px solid #987344;background:#21140f;color:#e8c98e;font:700 10px var(--san-title,Georgia,serif);letter-spacing:.16em;cursor:pointer}
+#gbq-boot-retry:focus-visible{outline:2px solid #f0cf8b;outline-offset:3px}
+@keyframes gbq-boot-glow{0%,100%{filter:drop-shadow(0 0 10px rgba(218,164,81,.18));transform:scale(1)}50%{filter:drop-shadow(0 0 24px rgba(218,164,81,.42));transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){#gbq-boot-screen *,#gbq-boot-screen:before,#gbq-boot-screen:after{animation:none!important;transition:none!important}}
+
+
+</style>
+<link rel="stylesheet" href="theme-citadel.css">
+<link rel="stylesheet" href="client/player-hud.css">
+<link rel="stylesheet" href="client/trade-panel.css">
+
+<section id="gbq-boot-screen" role="status" aria-live="polite" aria-label="GB Quest startup">
+<div class="gbq-boot-inner">
+<svg class="gbq-boot-mark" viewBox="0 0 160 160" role="img" aria-labelledby="gbq-boot-logo-title"><title id="gbq-boot-logo-title">GB Quest crest — lantern and crown</title><defs><linearGradient id="gbqGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c3"/><stop offset=".48" stop-color="#d7aa62"/><stop offset="1" stop-color="#80502c"/></linearGradient><radialGradient id="gbqFlame"><stop stop-color="#fff5bd"/><stop offset=".45" stop-color="#eab45d"/><stop offset="1" stop-color="#a94422" stop-opacity=".1"/></radialGradient></defs><path d="M80 7 139 30v47c0 35-24 59-59 76C45 136 21 112 21 77V30Z" fill="#100b09" stroke="url(#gbqGold)" stroke-width="3"/><path d="M80 16 130 36v41c0 29-20 50-50 65C50 127 30 106 30 77V36Z" fill="none" stroke="#6f4b2a" stroke-width="1.5"/><path d="m49 55 7-19 17 13 7-24 8 24 17-13 7 19-12 12H61Z" fill="url(#gbqGold)" stroke="#5f3d24" stroke-width="2"/><path d="M57 71h46l-5 13H62Z" fill="#c08b49"/><path d="M80 68c-15 17-16 27-7 37 3 4 10 7 14 2 10-10 6-23-7-39Z" fill="url(#gbqFlame)"/><path d="M80 81c-7 9-7 15-2 20 2 2 5 2 7-1 4-6 1-12-5-19Z" fill="#fff2bc"/><path d="M55 111h50M62 119h36" stroke="url(#gbqGold)" stroke-width="2" stroke-linecap="round"/><circle cx="80" cy="144" r="3" fill="#e4bd79"/></svg>
+<div class="gbq-boot-kicker">A WORLD OF LEGENDS AWAITS</div>
+<h1 class="gbq-boot-title">GB QUEST</h1>
+<div class="gbq-boot-subtitle">Lost Kingdom of ShadowBane Chronicles<br>Lanterns of Aelmoor</div>
+<div class="gbq-boot-divider"></div>
+<div class="gbq-boot-credit">Game Engine<strong>ARKANSAS - IO ENGINE · v2.5.0</strong></div>
+<div class="gbq-boot-credit">Developed by<strong>ARKANSASIO</strong></div>
+<div class="gbq-boot-load"><div class="gbq-boot-load-head"><span>Initializing Aelmoor</span><span id="gbq-boot-percent">8%</span></div><div class="gbq-boot-track" role="progressbar" aria-label="Game loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" id="gbq-boot-bar"><div id="gbq-boot-progress"></div></div><div id="gbq-boot-status">Awakening the lanterns…</div></div>
+<button id="gbq-boot-retry" type="button">RETRY STARTUP</button>
+</div></section>
+<aside class="build-info" aria-label="Build information"><span><strong>LOST KINGDOM OF SHADOWBANE CHRONICLES</strong> v2.8.0</span><span>ENGINE: ARKANSAS - IO v2.5.0</span><span>ENGINE BUILD 1 - ARKIO-20261101-001</span><button type="button" data-atlas class="atlas-btn">WORLD ATLAS</button><button type="button" data-fullscreen class="atlas-btn" aria-label="Toggle browser full screen">FULL SCREEN</button></aside>
+<main class="game-client" aria-label="Lost Kingdom of Shadowbane Chronicles game window">
+  <div class="game-viewport">
+    <div class="game-start-fallback" role="status" aria-live="polite">
+      <div class="boot-title">LOST KINGDOM OF SHADOWBANE CHRONICLES</div>
+      <div class="boot-subtitle">LANTERNS OF AELMOOR</div>
+      <div class="boot-engine">ARKANSAS-IO GAME ENGINE <strong>v2.5.0</strong></div>
+      <div class="boot-progress" role="progressbar" aria-label="Loading game assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="boot-progress-fill" id="bootProgressFill"></div></div>
+      <div class="boot-status" id="bootStatus">INITIALIZING GAME SYSTEMS…</div>
+      <div class="boot-footer">DEVELOPED BY ARKANSASIO · ENGINE BUILD 1</div>
+    </div>
+    <canvas id="lcd" width="160" height="144" aria-label="Game screen"></canvas>
+    <section class="chat" aria-label="In-game chat">
+      <div class="chat-titlebar"><span>REALM CHAT · C</span><button type="button" id="chatHide" aria-label="Hide chat">×</button></div>
+      <div class="chat-tabs" role="tablist" aria-label="Chat channel filters">
+        <button type="button" role="tab" data-chat-filter="all" aria-pressed="true">ALL</button>
+        <button type="button" role="tab" data-chat-filter="say" aria-pressed="false">SAY</button>
+        <button type="button" role="tab" data-chat-filter="party" aria-pressed="false">PARTY</button>
+        <button type="button" role="tab" data-chat-filter="guild" aria-pressed="false">GUILD</button>
+        <button type="button" role="tab" data-chat-filter="social" aria-pressed="false">SOCIAL</button>
+      </div>
+      <div id="chatlog" class="chatlog" aria-live="polite"></div>
+      <form id="chatform" class="chatform"><input id="chatinput" maxlength="180" autocomplete="off" placeholder="Message or /channel command · /help" aria-label="Chat message"><button type="submit">SEND</button></form>
+    </section>
+    <button type="button" id="chatShow">CHAT</button>
+  </div>
+  <div class="controls">
+    <div id="dpad" role="group" aria-label="Direction pad"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i></div>
+    <div class="ab">
+      <button class="round" data-btn="b" aria-label="B button"><span>B</span></button>
+      <button class="round" data-btn="a" aria-label="A button"><span>A</span></button>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="sys">
+      <button class="pill" data-btn="select">SELECT</button>
+      <button class="pill" data-btn="start">START</button>
+    </div>
+    <div class="speaker"><b></b><b></b><b></b><b></b><b></b></div>
+  </div>
+</main>
+<p class="keys">Keys: <kbd>arrows</kbd> move · <kbd>Z</kbd> A · <kbd>X</kbd> B/mount · <kbd>Enter</kbd> menu · <kbd>Shift</kbd> map / auto-battle · <kbd>M</kbd> atlas</p>
